@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node.js Graphical Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            position: relative;
+            margin: 20px 0;
+        }
+        
+        #gameCanvas {
+            border: 3px solid #00ff88;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+            background: #0f3460;
+        }
+        
+        .game-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #00ff88;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+        
+        .subtitle {
+            color: #00ccff;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        
+        .stats {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            width: 800px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            text-align: center;
+            margin: 5px 15px;
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #00ccff;
+        }
+        
+        .controls {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            width: 800px;
+        }
+        
+        .controls h3 {
+            color: #00ccff;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .key-bindings {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .key {
+            background: #1a1a2e;
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: 2px solid #00ccff;
+            font-weight: bold;
+            color: #00ff88;
+            min-width: 100px;
+            text-align: center;
+        }
+        
+        .instructions {
+            max-width: 800px;
+            text-align: center;
+            margin-top: 20px;
+            color: #a0a0c0;
+            line-height: 1.6;
+        }
+        
+        .player-list {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #00ff88;
+        }
+        
+        .player-item {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+        }
+        
+        .player-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        #connectionStatus {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .connected {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            border: 1px solid #00ff88;
+        }
+        
+        .disconnected {
+            background: rgba(255, 0, 0, 0.2);
+            color: #ff5555;
+            border: 1px solid #ff5555;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-header">
+        <h1>🚀 NODE.JS MULTIPLAYER GAME</h1>
+        <div class="subtitle">Real-time 2D Shooter with Graphics</div>
+    </div>
+    
+    <div class="game-container">
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        
+        <div id="connectionStatus" class="disconnected">Disconnected</div>
+        
+        <div class="player-list">
+            <h4>Players Online:</h4>
+            <div id="players"></div>
+        </div>
+    </div>
+    
+    <div class="stats">
+        <div class="stat-item">
+            <div class="stat-label">HEALTH</div>
+            <div class="stat-value" id="health">100</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">SCORE</div>
+            <div class="stat-value" id="score">0</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">ENEMIES</div>
+            <div class="stat-value" id="enemies">10</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">PLAYERS</div>
+            <div class="stat-value" id="playerCount">1</div>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <h3>CONTROLS</h3>
+        <div class="key-bindings">
+            <div class="key">W / ↑</div>
+            <div class="key">A / ←</div>
+            <div class="key">S / ↓</div>
+            <div class="key">D / →</div>
+            <div class="key">CLICK</div>
+            <div class="key">SPACE</div>
+        </div>
+    </div>
+    
+    <div class="instructions">
+        <p>Defeat enemies by shooting them. Avoid colliding with enemies. Play with friends in real-time!</p>
+        <p>Share this URL: <span id="gameUrl" style="color:#00ff88"></span></p>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
